@@ -1,0 +1,8 @@
+{
+  "name": "Grandmaster AI Chess",
+  "description": "Real-time AI chess engine with deep learning move analysis, live private lobbies, global leaderboards, Chess.com \u0026 Lichess API integrations, and offline practice mode.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
