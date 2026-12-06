@@ -249,7 +249,13 @@ export function wafMiddleware(req: Request, res: Response, next: NextFunction) {
   }
 
   // Scan URL & Query Parameters
-  const fullUrl = decodeURIComponent(req.originalUrl || req.url);
+  const rawUrl = req.originalUrl || req.url;
+  let fullUrl = rawUrl;
+  try {
+    fullUrl = decodeURIComponent(rawUrl);
+  } catch {
+    fullUrl = rawUrl;
+  }
   const urlCheck = scanPayload(fullUrl);
   if (urlCheck.matched) {
     const entry = logThreat({

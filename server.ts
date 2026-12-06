@@ -1185,10 +1185,37 @@ app.get('/api/export/matches-pgn', (req, res) => {
 // ==========================================
 async function startServer() {
   if (process.env.NODE_ENV !== 'production') {
+    const isHmrDisabled = process.env.DISABLE_HMR === 'true';
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      server: {
+        middlewareMode: true,
+        hmr: isHmrDisabled ? false : { server: httpServer },
+      },
       appType: 'spa',
     });
+
+    if (isHmrDisabled) {
+      app.get('/@vite/client', async (_req, res, next) => {
+        try {
+          const result = await vite.transformRequest('/@vite/client');
+          if (!result) return next();
+          const patchedCode = result.code
+            .replace(
+              /let wsTransport = createWebSocketModuleRunnerTransport\([\s\S]*?\}\);/,
+              `let wsTransport = { async connect() {}, async disconnect() {}, send() {} };`
+            )
+            .replace(
+              /wsTransport = createWebSocketModuleRunnerTransport\([\s\S]*?\}\);/g,
+              `wsTransport = { async connect() {}, async disconnect() {}, send() {} };`
+            );
+          res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+          res.send(patchedCode);
+        } catch (err) {
+          next(err);
+        }
+      });
+    }
+
     app.use(vite.middlewares);
   } else {
     const distPath = path.join(process.cwd(), 'dist');
